@@ -45,7 +45,7 @@ test("enforces the shared access-token contract through real Passport verificati
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve())));
   issuer = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const options = createHankoJwtStrategyOptions({ issuer, audience: "trunx-api" });
+  const options = createHankoJwtStrategyOptions({ issuer, audience: "demo-api" });
   const encode = (claims: Record<string, unknown>, algorithm = "RS256", privateKey = keys.privateKey): string => {
     const header = Buffer.from(JSON.stringify({ alg: algorithm, kid: "test-key", typ: "JWT" })).toString("base64url");
     const payload = Buffer.from(JSON.stringify(claims)).toString("base64url");
@@ -75,7 +75,7 @@ test("enforces the shared access-token contract through real Passport verificati
   // Expiration remains strict even when the token expires during JWKS I/O.
   expireDuringKeyFetch = true;
   const expiring = encode({ iss: issuer, ...contract.base, exp: contract.now + 1 });
-  assert.deepEqual(await authenticate(expiring, createHankoJwtStrategyOptions({ issuer, audience: "trunx-api" })),
+  assert.deepEqual(await authenticate(expiring, createHankoJwtStrategyOptions({ issuer, audience: "demo-api" })),
     { accepted: false, callbackCalls: 0 });
   expireDuringKeyFetch = false;
   currentTime = contract.now * 1000;

@@ -42,7 +42,7 @@ test("standalone verifier enforces the portable token contract and actual signat
     return `${input}.${sign("RSA-SHA256", Buffer.from(input), key).toString("base64url")}`;
   };
   const verify = createHankoAccessTokenVerifier(
-    { issuer, audience: "trunx-api" },
+    { issuer, audience: "demo-api" },
     {
       fetch: async (url) =>
         Response.json(
@@ -75,7 +75,7 @@ test("standalone verifier enforces the portable token contract and actual signat
     await assert.rejects(verify(token));
   let attempts = 0;
   const recover = createHankoAccessTokenVerifier(
-    { issuer, audience: "trunx-api" },
+    { issuer, audience: "demo-api" },
     {
       fetch: async (url) => {
         if (++attempts === 1) throw new Error("temporarily unavailable");
