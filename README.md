@@ -19,6 +19,9 @@ design system; the ADK handles the OIDC plumbing and talks to the HankoShell API
   rendered with your own components, in 8 languages.
 - **Typed API clients** for organizations, memberships, invitations, IAM
   administration, secret rotation and token exchange.
+- **Secretless workload identity**: backend grants authenticate with a projected
+  Kubernetes service-account token, and exchanges carry task-bound delegation
+  approvals with typed, bounded refusals.
 
 Writing Go? The [Go ADK](https://github.com/Alien6-Studio/hankoshell-golang-adk)
 ships the same contract under the same version.
@@ -28,7 +31,7 @@ ships the same contract under the same version.
 Node 22 or 24.
 
 ```sh
-npm install @alien6-studio/hankoshell-typescript-adk@0.7.2
+npm install @alien6-studio/hankoshell-typescript-adk@0.8.0
 ```
 
 Install the peer your entry point needs: `next-auth` and `pg` for Auth.js,

@@ -56,7 +56,14 @@ const { clientSecret, rotatedAt } = await secrets.rotateSecret("product-assistan
 
 `HankoTokenClient` supports server-side client credentials and explicit
 RFC 8693 exchanges (`subjectToken`, `audience`, `scopes`, optional `actorToken`).
-Pass a `clientSecret` callback in its options for rotating credentials. These are
+Pass a `clientSecret` callback in its options for rotating credentials, or
+authenticate without a secret with `clientAssertion`: `fileClientAssertion(path)`
+re-reads a projected Kubernetes service-account token for a federated workload
+client on each grant (Node only). Set `taskContext` to the single-use approval
+reference when the audience uses the task-bound delegation profile; it requires
+`actorToken`. A refused grant throws `HankoTokenError` with the OAuth `code` and,
+when well formed, the bounded `reason` such as `task_policy_denied`; provider text
+is never included. These are
 protocol helpers: agent delegation additionally requires issuer trust, bounded
 policy and end-to-end qualification of the Hanko facade and Keycloak extension.
 The facade currently forwards exchange inputs unchanged; do not assume it can

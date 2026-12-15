@@ -35,7 +35,7 @@ export type { HankoDelegatedOrganizationClientOptions, HankoDelegatedPosition, H
 export type { HankoUser, HankoRole, HankoRoleSpec, HankoRolePatch } from "./iam.js";
 export { HankoApplicationSecretClient } from "./application-secret.js";
 export type { HankoApplicationMetadata, HankoApplicationSecret, HankoApplicationSecretClientOptions } from "./application-secret.js";
-export { HankoTokenClient } from "./token.js";
+export { HankoTokenClient, fileClientAssertion } from "./token.js";
 export type { HankoTokenSet, HankoTokenClientOptions, HankoTokenExchange } from "./token.js";
 
 export { createHankoLogoutUrl, getHankoLogoutToken } from "./logout.js";
@@ -51,4 +51,4 @@ export { createHankoAccessTokenVerifier } from "./verify.js";
 export { HankoApplicationOrganizationClient } from "./application-organization.js";
 export type { HankoApplicationMembership, HankoApplicationMembers, HankoApplicationInvitation, HankoApplicationOrganizationOptions, HankoApplicationContextSelection } from "./application-organization.js";
 
-export { HankoHttpError, HankoResponseError, HankoTransportError } from "./http.js";
+export { HankoHttpError, HankoResponseError, HankoTokenError, HankoTransportError } from "./http.js";
