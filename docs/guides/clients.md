@@ -2,7 +2,7 @@
 
 Typed clients for the HankoShell API: organizations, memberships and invitations, IAM administration, delegated credentials, secret rotation and token exchange.
 
-HankoShell owns identity and IAM policy across Alien6 products. Keycloak provides
+HankoShell owns identity and IAM policy across your products. Keycloak provides
 SSO and the registered client's login theme; applications use their own client ID
 and audience, with no theme or realm-policy override in the ADK.
 
