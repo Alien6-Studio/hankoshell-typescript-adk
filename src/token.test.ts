@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
-import { HankoTokenClient } from "./token.js";
+import { HankoTokenError } from "./http.js";
+import { HankoTokenClient, fileClientAssertion } from "./token.js";
 
 const issuer = "https://auth.example.test/realms/shared";
 const config = { issuer, clientId: "example-agent", clientSecret: "synthetic-secret" };
@@ -69,4 +73,51 @@ test("exchange requires explicit audience, subject and valid scopes before any c
   }
   const delegated = new HankoTokenClient(config, { fetch: async (input) => Response.json(String(input).endsWith("/openid-configuration") ? { issuer, token_endpoint: `${issuer}/token` } : response) });
   assert.equal((await delegated.exchangeToken({ subjectToken: "subject", audience: "api", scopes: ["read"] })).token_type, "Bearer");
+});
+
+test("workload clients authenticate with a freshly read assertion and carry task contexts", async () => {
+  const path = join(await mkdtemp(join(tmpdir(), "hanko-assertion-")), "token");
+  await writeFile(path, "projected-1\n");
+  const requests: URLSearchParams[] = [];
+  const client = new HankoTokenClient({ issuer, clientId: "example-workload" }, {
+    clientAssertion: fileClientAssertion(path),
+    fetch: async (input, init) => {
+      if (String(input).endsWith("/openid-configuration")) return Response.json({ issuer, token_endpoint: `${issuer}/token` });
+      requests.push(new URLSearchParams(String(init?.body)));
+      return Response.json(response);
+    },
+  });
+  await client.clientCredentials(["read"]);
+  // The kubelet rotates the projected token in place.
+  await writeFile(path, "projected-2");
+  await client.exchangeToken({ subjectToken: "subject", actorToken: "actor", audience: "example-api", scopes: ["read"], taskContext: "approval-reference" });
+  const assertion = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
+  assert.deepEqual(Object.fromEntries(requests[0]!), { grant_type: "client_credentials", scope: "read", client_id: "example-workload", client_assertion_type: assertion, client_assertion: "projected-1" });
+  assert.deepEqual(Object.fromEntries(requests[1]!), {
+    grant_type: "urn:ietf:params:oauth:grant-type:token-exchange", subject_token: "subject", subject_token_type: type,
+    requested_token_type: type, audience: "example-api", scope: "read", actor_token: "actor", actor_token_type: type,
+    task_context: "approval-reference", client_id: "example-workload", client_assertion_type: assertion, client_assertion: "projected-2",
+  });
+  for (const request of [{ subjectToken: "subject", audience: "api", scopes: ["read"], taskContext: "approval" },
+    { subjectToken: "subject", actorToken: "actor", audience: "api", scopes: ["read"], taskContext: " approval" },
+    { subjectToken: "subject", actorToken: "actor", audience: "api", scopes: ["read"], taskContext: "" }]) {
+    assert.throws(() => client.exchangeToken(request), /task context/);
+  }
+  const missing = new HankoTokenClient({ issuer, clientId: "example-workload" }, { clientAssertion: fileClientAssertion(join(tmpdir(), "absent-hanko-token")), fetch: async () => { throw new Error("must not send"); } });
+  await assert.rejects(missing.clientCredentials(), (error: Error) => !error.message.includes("absent"));
+  assert.throws(() => new HankoTokenClient(config, { clientAssertion: () => "assertion" }), /exactly one/);
+});
+
+test("refused grants keep only bounded OAuth codes", async () => {
+  for (const [body, code, reason] of [
+    [{ error: "invalid_request", error_description: "task_policy_denied" }, "invalid_request", "task_policy_denied"],
+    [{ error: "invalid_grant", error_description: "Token is not active for user alice" }, "invalid_grant", undefined],
+    ["private provider detail", undefined, undefined],
+  ] as const) {
+    const client = new HankoTokenClient(config, { fetch: async (input) => String(input).endsWith("/openid-configuration")
+      ? Response.json({ issuer, token_endpoint: `${issuer}/token` })
+      : typeof body === "string" ? new Response(body, { status: 400 }) : Response.json(body, { status: 400 }) });
+    await assert.rejects(client.clientCredentials(), (error: unknown) => error instanceof HankoTokenError && error.status === 400 &&
+      error.code === code && error.reason === reason && !/alice|private/u.test(error.message));
+  }
 });

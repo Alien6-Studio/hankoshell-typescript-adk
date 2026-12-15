@@ -3,6 +3,38 @@ export class HankoHttpError extends Error {
   constructor(readonly status: number) { super(`Hanko HTTP request returned status ${status}`); }
 }
 
+/** A refused OAuth grant: only a well-formed error code and bounded reason, such as
+ * the bounded-delegation `task_policy_denied`, never provider text. */
+export class HankoTokenError extends HankoHttpError {
+  constructor(status: number, readonly code?: string, readonly reason?: string) {
+    super(status);
+    if (code) this.message += `: ${code}${reason ? ` (${reason})` : ""}`;
+  }
+}
+
+const oauthErrorCode = /^[a-z][a-z0-9_]{0,63}$/u;
+
+async function oauthError(response: Response): Promise<HankoTokenError> {
+  try {
+    const reader = response.body?.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+      const part = await reader?.read();
+      if (!part || part.done) break;
+      size += part.value.byteLength;
+      if (size > 4096) { void reader?.cancel().catch(() => undefined); return new HankoTokenError(response.status); }
+      chunks.push(part.value);
+    }
+    const body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks))) as { error?: unknown; error_description?: unknown };
+    if (body && typeof body.error === "string" && oauthErrorCode.test(body.error)) {
+      const reason = typeof body.error_description === "string" && oauthErrorCode.test(body.error_description) ? body.error_description : undefined;
+      return new HankoTokenError(response.status, body.error, reason);
+    }
+  } catch { /* fall back to the status alone */ }
+  return new HankoTokenError(response.status);
+}
+
 /** Safe categories only: never retain a fetch exception or response body as cause. */
 export class HankoTransportError extends Error {
   constructor(readonly reason: "aborted" | "network") {
@@ -20,12 +52,18 @@ export interface HankoHttpOptions {
   readonly maxResponseBytes?: number;
 }
 
+interface HankoRequestBehavior {
+  /** Map 400/401 OAuth error responses to {@link HankoTokenError}. */
+  readonly oauthErrors?: boolean;
+}
+
 /** Bound the complete request, including streamed response consumption. */
 export async function requestHankoJson<T>(
   input: string | URL,
   init: RequestInit,
   options: HankoHttpOptions,
   expected: readonly number[] = [200],
+  behavior: HankoRequestBehavior = {},
 ): Promise<T> {
   const timeout = options.timeoutMs ?? 5_000;
   const limit = options.maxResponseBytes ?? 1_048_576;
@@ -45,6 +83,9 @@ export async function requestHankoJson<T>(
     return await Promise.race([aborted, (async (): Promise<T> => {
       const response = await (options.fetch ?? globalThis.fetch)(input, { ...init, redirect: "error", signal });
       signal.throwIfAborted();
+      if (behavior.oauthErrors && !response.redirected && (response.status === 400 || response.status === 401)) {
+        throw await oauthError(response);
+      }
       if (response.redirected || !expected.includes(response.status)) {
         void response.body?.cancel().catch(() => undefined);
         throw new HankoHttpError(response.status);
