@@ -20,44 +20,54 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./authjs": {
       "types": "./dist/authjs.d.ts",
-      "import": "./dist/authjs.js"
+      "import": "./dist/authjs.js",
+      "default": "./dist/authjs.js"
     },
     "./authjs/session": {
       "types": "./dist/authjs-session.d.ts",
-      "import": "./dist/authjs-session.js"
+      "import": "./dist/authjs-session.js",
+      "default": "./dist/authjs-session.js"
     },
     "./passport": {
       "types": "./dist/passport.d.ts",
-      "import": "./dist/passport.js"
+      "import": "./dist/passport.js",
+      "default": "./dist/passport.js"
     },
     "./sessions": {
       "types": "./dist/sessions.d.ts",
-      "import": "./dist/sessions.js"
+      "import": "./dist/sessions.js",
+      "default": "./dist/sessions.js"
     },
     "./sessions/postgres": {
       "types": "./dist/sessions-postgres.d.ts",
-      "import": "./dist/sessions-postgres.js"
+      "import": "./dist/sessions-postgres.js",
+      "default": "./dist/sessions-postgres.js"
     },
     "./package.json": "./package.json",
     "./react": {
       "types": "./dist/react.d.ts",
-      "import": "./dist/react.js"
+      "import": "./dist/react.js",
+      "default": "./dist/react.js"
     },
     "./identity": {
       "types": "./dist/identity.d.ts",
-      "import": "./dist/identity.js"
+      "import": "./dist/identity.js",
+      "default": "./dist/identity.js"
     },
     "./identity/server": {
       "types": "./dist/identity-server.d.ts",
-      "import": "./dist/identity-server.js"
+      "import": "./dist/identity-server.js",
+      "default": "./dist/identity-server.js"
     },
     "./identity/react": {
       "types": "./dist/identity-react.d.ts",
-      "import": "./dist/identity-react.js"
+      "import": "./dist/identity-react.js",
+      "default": "./dist/identity-react.js"
     }
   },
   "scripts": {
