@@ -31,7 +31,7 @@ ships the same contract under the same version.
 Node 22 or 24.
 
 ```sh
-npm install @alien6-studio/hankoshell-typescript-adk@0.8.0
+npm install @alien6-studio/hankoshell-typescript-adk@0.8.1
 ```
 
 Install the peer your entry point needs: `next-auth` and `pg` for Auth.js,
