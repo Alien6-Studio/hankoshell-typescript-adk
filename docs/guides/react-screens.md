@@ -47,6 +47,10 @@ supports; the server handler enforces this allowlist too. Unsupported actions st
 hidden, and read-only access is explicit. Selecting an organization to administer
 does not switch the application's active tenant.
 
+Each security action sits in its own `Section`, whose `title` and `description` your
+adapter renders. Pass `describeRole` to name roles in your users' words on the access
+page; without it, the role code is shown.
+
 For custom layouts, use `useHankoAccount`, `useHankoOrganization` and
 `useHankoIdentityMutation`. These retain validation, cancellation and mutation state.
 `HankoIdentityView` accepts an already-loaded, subject-bound account.

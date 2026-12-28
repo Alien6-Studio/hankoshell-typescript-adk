@@ -46,7 +46,7 @@ export interface HankoIdentitySelectProps {
 /** Host-owned components. This contract carries no CSS, router or UI-library dependency. */
 export interface HankoIdentityUI {
   Page: ComponentType<Children & { title: string; description?: string }>;
-  Section: ComponentType<Children & { title?: string }>;
+  Section: ComponentType<Children & { title?: string; description?: string }>;
   Group: ComponentType<Children & { inline?: boolean }>;
   Field: ComponentType<Children & { label: string; htmlFor: string }>;
   Input: ComponentType<InputHTMLAttributes<HTMLInputElement>>;
@@ -81,6 +81,8 @@ export interface HankoIdentityScreenProps {
   title?: string;
   description?: string;
   onAccountAction?: (action: HankoAccountAction) => void | Promise<void>;
+  /** Names a role in the reader's words. Without it, the role code is shown. */
+  describeRole?: (role: string) => { name: string; description?: string };
 }
 export const hankoIdentityMessages = {
   ...additionalHankoIdentityMessages,
@@ -117,6 +119,17 @@ export const hankoIdentityMessages = {
     noMembers: "No member yet.",
     details: "Organization details",
     readOnly: "You have read-only access to this organization.",
+    failed: "The change was not saved. Try again.",
+    editHint:
+      "You confirm your identity on the sign-in page, then come back here.",
+    passwordTitle: "Password",
+    passwordHint:
+      "You confirm your identity on the sign-in page, then choose a new password.",
+    otpTitle: "Two-step verification",
+    otpHint:
+      "An app on your phone gives you a code to enter after your password.",
+    logoutTitle: "Session",
+    logoutHint: "Sign out if you share this device.",
   },
   fr: {
     profile: "Mon profil",
@@ -151,6 +164,17 @@ export const hankoIdentityMessages = {
     noMembers: "Aucun membre pour le moment.",
     details: "Informations de l’organisation",
     readOnly: "Vous disposez d’un accès en lecture seule à cette organisation.",
+    failed: "La modification n’a pas abouti. Réessayez.",
+    editHint:
+      "Vous confirmez votre identité sur la page de connexion, puis vous revenez ici.",
+    passwordTitle: "Mot de passe",
+    passwordHint:
+      "Vous confirmez votre identité sur la page de connexion, puis vous choisissez un nouveau mot de passe.",
+    otpTitle: "Validation en deux étapes",
+    otpHint:
+      "Une application sur votre téléphone vous donne un code à saisir après votre mot de passe.",
+    logoutTitle: "Session",
+    logoutHint: "Déconnectez-vous si vous partagez cet appareil.",
   },
 };
 export type HankoIdentityMessages = typeof hankoIdentityMessages.en;
@@ -281,7 +305,9 @@ export function HankoIdentityView(props: Readonly<HankoIdentityViewProps>) {
   return (
     <ui.Page title={title || t[page]} {...(description ? { description } : {})}>
       {page === "profile" && (
-        <ui.Section>
+        <ui.Section
+          {...(props.onAccountAction ? { description: t.editHint } : {})}
+        >
           <ui.Values
             items={[
               { label: t.name, value: account.name },
@@ -293,27 +319,32 @@ export function HankoIdentityView(props: Readonly<HankoIdentityViewProps>) {
           )}
         </ui.Section>
       )}
-      {page === "security" && (
-        <ui.Section>
-          <ui.Group inline>
-            {props.onAccountAction &&
-              (["password", "otp", "logout"] as const).map((action) => (
-                <AccountAction
-                  key={action}
-                  {...props}
-                  label={t[action]}
-                  action={action}
-                />
-              ))}
-          </ui.Group>
-        </ui.Section>
+      {page === "security" && props.onAccountAction && (
+        <ui.Group>
+          {(["password", "otp", "logout"] as const).map((action) => (
+            <ui.Section
+              key={action}
+              title={t[`${action}Title`]}
+              description={t[`${action}Hint`]}
+            >
+              <AccountAction {...props} label={t[action]} action={action} />
+            </ui.Section>
+          ))}
+        </ui.Group>
       )}
       {page === "access" && (
         <ui.Section>
           <ui.Values
             items={
               account.roles.length
-                ? account.roles.map((role) => ({ label: t.role, value: role }))
+                ? account.roles.map((role) => {
+                    const { name, description } = props.describeRole?.(
+                      role,
+                    ) ?? { name: role };
+                    return description
+                      ? { label: name, value: description }
+                      : { label: t.role, value: name };
+                  })
                 : [{ label: t.role, value: t.noRoles }]
             }
           />
@@ -378,7 +409,7 @@ function AccountAction({
     <ui.Group>
       <ui.Button
         type="button"
-        tone={action === "logout" ? "secondary" : "primary"}
+        tone="secondary"
         disabled={mutation.busy}
         onClick={() => {
           void mutation.run(() => onAccountAction?.(action));
@@ -388,7 +419,7 @@ function AccountAction({
       </ui.Button>
       {mutation.state === "error" && (
         <ui.Status kind="error" role="alert">
-          {t.unavailable}
+          {t.failed}
         </ui.Status>
       )}
     </ui.Group>
@@ -675,7 +706,7 @@ function MemberActions({
         ))}
       {mutation.state === "error" && (
         <ui.Status kind="error" role="alert">
-          {t.unavailable}
+          {t.failed}
         </ui.Status>
       )}
     </ui.Group>
@@ -774,7 +805,7 @@ function MutationForm({
             kind={mutation.state === "error" ? "error" : "success"}
             role={mutation.state === "error" ? "alert" : "status"}
           >
-            {t[mutation.state === "error" ? "unavailable" : "saved"]}
+            {t[mutation.state === "error" ? "failed" : "saved"]}
           </ui.Status>
         )}
       </ui.Group>

@@ -64,6 +64,17 @@ export const additionalHankoIdentityMessages = {
     noMembers: "Todavía no hay miembros.",
     details: "Datos de la organización",
     readOnly: "Tienes acceso de solo lectura a esta organización.",
+    failed: "El cambio no se ha guardado. Inténtalo de nuevo.",
+    editHint:
+      "Confirmas tu identidad en la página de inicio de sesión y vuelves aquí.",
+    passwordTitle: "Contraseña",
+    passwordHint:
+      "Confirmas tu identidad en la página de inicio de sesión y eliges una nueva contraseña.",
+    otpTitle: "Verificación en dos pasos",
+    otpHint:
+      "Una aplicación en tu teléfono te da un código que introduces después de la contraseña.",
+    logoutTitle: "Sesión",
+    logoutHint: "Cierra la sesión si compartes este dispositivo.",
   },
   de: {
     profile: "Mein Profil",
@@ -98,6 +109,17 @@ export const additionalHankoIdentityMessages = {
     noMembers: "Noch keine Mitglieder.",
     details: "Organisationsdetails",
     readOnly: "Sie haben nur Lesezugriff auf diese Organisation.",
+    failed: "Die Änderung wurde nicht gespeichert. Versuchen Sie es erneut.",
+    editHint:
+      "Sie bestätigen Ihre Identität auf der Anmeldeseite und kehren dann hierher zurück.",
+    passwordTitle: "Passwort",
+    passwordHint:
+      "Sie bestätigen Ihre Identität auf der Anmeldeseite und wählen dann ein neues Passwort.",
+    otpTitle: "Bestätigung in zwei Schritten",
+    otpHint:
+      "Eine App auf Ihrem Telefon zeigt einen Code an, den Sie nach dem Passwort eingeben.",
+    logoutTitle: "Sitzung",
+    logoutHint: "Melden Sie sich ab, wenn Sie dieses Gerät mit anderen teilen.",
   },
   it: {
     profile: "Il mio profilo",
@@ -132,6 +154,17 @@ export const additionalHankoIdentityMessages = {
     noMembers: "Nessun membro presente.",
     details: "Dettagli organizzazione",
     readOnly: "Hai accesso in sola lettura a questa organizzazione.",
+    failed: "La modifica non è stata salvata. Riprova.",
+    editHint:
+      "Confermi la tua identità nella pagina di accesso, poi torni qui.",
+    passwordTitle: "Password",
+    passwordHint:
+      "Confermi la tua identità nella pagina di accesso, poi scegli una nuova password.",
+    otpTitle: "Verifica in due passaggi",
+    otpHint:
+      "Un’app sul telefono ti fornisce un codice da inserire dopo la password.",
+    logoutTitle: "Sessione",
+    logoutHint: "Esci se condividi questo dispositivo.",
   },
   "pt-BR": {
     profile: "Meu perfil",
@@ -166,6 +199,17 @@ export const additionalHankoIdentityMessages = {
     noMembers: "Ainda não há membros.",
     details: "Dados da organização",
     readOnly: "Você tem acesso somente de leitura a esta organização.",
+    failed: "A alteração não foi salva. Tente novamente.",
+    editHint:
+      "Você confirma sua identidade na página de login e depois volta para cá.",
+    passwordTitle: "Senha",
+    passwordHint:
+      "Você confirma sua identidade na página de login e depois escolhe uma nova senha.",
+    otpTitle: "Verificação em duas etapas",
+    otpHint:
+      "Um aplicativo no seu celular fornece um código para digitar depois da senha.",
+    logoutTitle: "Sessão",
+    logoutHint: "Saia se você compartilha este dispositivo.",
   },
   ar: {
     profile: "ملفي الشخصي",
@@ -200,6 +244,14 @@ export const additionalHankoIdentityMessages = {
     noMembers: "لا يوجد أعضاء بعد.",
     details: "تفاصيل المؤسسة",
     readOnly: "لديك صلاحية القراءة فقط في هذه المؤسسة.",
+    failed: "لم يتم حفظ التغيير. حاول مرة أخرى.",
+    editHint: "تؤكد هويتك في صفحة تسجيل الدخول ثم تعود إلى هنا.",
+    passwordTitle: "كلمة المرور",
+    passwordHint: "تؤكد هويتك في صفحة تسجيل الدخول ثم تختار كلمة مرور جديدة.",
+    otpTitle: "التحقق بخطوتين",
+    otpHint: "يمنحك تطبيق على هاتفك رمزًا تدخله بعد كلمة المرور.",
+    logoutTitle: "الجلسة",
+    logoutHint: "سجّل الخروج إذا كنت تشارك هذا الجهاز.",
   },
   he: {
     profile: "הפרופיל שלי",
@@ -234,6 +286,14 @@ export const additionalHankoIdentityMessages = {
     noMembers: "עדיין אין חברים.",
     details: "פרטי הארגון",
     readOnly: "יש לך גישה לקריאה בלבד לארגון זה.",
+    failed: "השינוי לא נשמר. יש לנסות שוב.",
+    editHint: "מאמתים את הזהות בדף הכניסה וחוזרים לכאן.",
+    passwordTitle: "סיסמה",
+    passwordHint: "מאמתים את הזהות בדף הכניסה ובוחרים סיסמה חדשה.",
+    otpTitle: "אימות דו-שלבי",
+    otpHint: "אפליקציה בטלפון מציגה קוד שמזינים אחרי הסיסמה.",
+    logoutTitle: "הפעלה",
+    logoutHint: "יש לצאת אם המכשיר משותף.",
   },
 } satisfies Record<
   "es" | "de" | "it" | "pt-BR" | "ar" | "he",
@@ -259,6 +319,14 @@ export const additionalHankoIdentityMessages = {
     | "slug"
     | "description"
     | "website"
+    | "failed"
+    | "editHint"
+    | "passwordTitle"
+    | "passwordHint"
+    | "otpTitle"
+    | "otpHint"
+    | "logoutTitle"
+    | "logoutHint"
     | "invite"
     | "edit"
     | "password"

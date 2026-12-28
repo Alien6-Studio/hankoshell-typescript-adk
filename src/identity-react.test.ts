@@ -88,6 +88,47 @@ test("native identity screens hide unconfigured account actions and unavailable 
   assert.equal((security.match(/<button/gu) ?? []).length, 3);
   assert.ok(security.includes("Configurer un authentificateur"));
 });
+test("security explains each action before offering it", () => {
+  const sections: { title?: string; description?: string }[] = [];
+  renderToStaticMarkup(
+    h(HankoIdentityView, {
+      ...props,
+      page: "security",
+      onAccountAction() {},
+      ui: {
+        ...ui,
+        Section: ({ title, description, children }) => {
+          sections.push({
+            ...(title && { title }),
+            ...(description && { description }),
+          });
+          return h("section", null, children);
+        },
+      },
+    }),
+  );
+  assert.deepEqual(
+    sections.map(({ title }) => title),
+    ["Mot de passe", "Validation en deux étapes", "Session"],
+  );
+  assert.ok(sections.every(({ description }) => description));
+});
+test("access names roles in the host's words and falls back to their code", () => {
+  const access = { ...props, page: "access" as const };
+  assert.ok(
+    renderToStaticMarkup(h(HankoIdentityView, access)).includes(
+      "<dt>Rôle</dt><dd>reader</dd>",
+    ),
+  );
+  const named = renderToStaticMarkup(
+    h(HankoIdentityView, {
+      ...access,
+      describeRole: () => ({ name: "Lecteur", description: "Consulte" }),
+    }),
+  );
+  assert.ok(named.includes("<dt>Lecteur</dt><dd>Consulte</dd>"));
+  assert.doesNotMatch(named, /reader/u);
+});
 test("cached native screens reject an account from another session", () => {
   assert.throws(() =>
     renderToStaticMarkup(
