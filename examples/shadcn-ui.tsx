@@ -1,7 +1,13 @@
 "use client";
 import type { HankoIdentityUI } from "@alien6-studio/hankoshell-typescript-adk/identity/react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -28,14 +34,17 @@ export const hankoIdentityUI: HankoIdentityUI = {
       {children}
     </div>
   ),
-  Section: ({ title, children }) => (
+  Section: ({ title, description, children }) => (
     <Card>
-      {title && (
+      {(title || description) && (
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
+          {title && <CardTitle>{title}</CardTitle>}
+          {description && <CardDescription>{description}</CardDescription>}
         </CardHeader>
       )}
-      <CardContent className={title ? "space-y-6" : "space-y-6 pt-6"}>
+      <CardContent
+        className={title || description ? "space-y-6" : "space-y-6 pt-6"}
+      >
         {children}
       </CardContent>
     </Card>
